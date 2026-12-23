@@ -303,24 +303,82 @@ body[data-studio=text] .deviceGate #deviceStatus{color:#a6eddf}
 #letterChip{width:19px;height:19px;border:1px solid #aabac1;border-radius:50%}
 .letterActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 
+.studioGuide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.studioGuide>div{display:grid;gap:3px;padding:12px 14px;border:1px solid #50636b;border-radius:12px;background:#24363e;color:#eaf3f3}
+.studioGuide strong{font-size:16px;color:#a6eddf}.studioGuide span{font-size:14px;color:#cedcde}
+.translatePanel{background:#24363e;color:#eef5f7;border:1px solid #50636b;border-radius:18px;padding:clamp(16px,3vw,28px)}
+.translatePanel h1{font:700 clamp(25px,4vw,36px)/1.2 "Segoe UI",Arial,sans-serif;letter-spacing:-.6px;margin:5px 0}
+.translatePanel p,.translatePanel label{color:#c9d9dc;font-size:15px}
+.translateGrid,.translatePanel label{display:grid;gap:8px}.translateGrid{gap:14px;margin-top:16px;max-width:760px}
+.translatePanel textarea,.translatePanel select{background:#18262d;color:#eef5f7;border:1px solid #50636b;border-radius:8px;padding:10px;min-width:0;font:inherit}
+.translateOptions{display:flex;align-items:end;flex-wrap:wrap;gap:12px}.translateOptions label{flex:1;min-width:130px}
+.translateOptions button{min-height:42px}.translatePanel a{color:#9de6da}.translatePanel button:disabled{opacity:.5;cursor:default}
+@media(max-width:650px){.studioGuide{grid-template-columns:1fr;gap:6px}.studioGuide>div{padding:8px 12px}.studioGuide span{font-size:13px}.studioTabs button{font-size:12px;padding:7px 9px}}
+.deviceGate{padding:12px 16px;border-width:1px;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-bottom:16px}
+.deviceGate h1{font:700 19px/1.2 "Segoe UI",Arial,sans-serif;letter-spacing:0;margin:0}
+#deviceChoices{display:flex;gap:5px}
+#deviceChoices button{display:block;min-height:38px;padding:6px 19px;border:1px solid #67828b;border-radius:8px;font-size:16px;font-weight:700}
+.deviceGate #deviceStatus{font-size:13px;font-weight:500;margin:0}
+.studioGuide{display:block;margin:0 0 20px}
+.studioGuide h2{font:700 23px/1.25 "Segoe UI",Arial,sans-serif;margin:0 0 10px}
+.journeyChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.journeyChoices button{display:grid;gap:6px;text-align:left;padding:16px;border:1px solid #50636b;border-radius:12px;background:#24363e;color:#eef5f7}
+.journeyChoices strong{font-size:20px;color:#a6eddf}.journeyChoices span{font-size:15px;color:#cedcde}
+.journeyChoices small{font-size:14px;font-weight:700;color:#a6eddf}
+.journeyChoices button:disabled,.translateStart:disabled{opacity:.55;cursor:default}
+.journeyChoices button:not(:disabled):hover{border-color:#77e2cd}
+.translateStart{margin-top:10px;color:inherit;text-decoration:underline;font-size:14px}
+@media(max-width:650px){.deviceGate{padding:10px;gap:7px 10px}.journeyChoices{grid-template-columns:1fr;gap:8px}.journeyChoices button{padding:12px}.journeyChoices strong{font-size:18px}}
 </style>
 </head>
 <body data-studio="fun">
 <header><div class="wrap"><div class="wordBrand"><span class="wordLogo" aria-hidden="true">✦</span><strong>Bio Studio</strong><small>DARK WAR</small></div>
-<nav class="studioTabs" aria-label="Design tools" inert><button id="funTab" aria-pressed="true">Fun designs</button><button id="textTab" aria-pressed="false">Text studio</button></nav>
+<nav class="studioTabs" aria-label="Design tools" inert><button id="funTab" aria-pressed="false">Fun designs</button><button id="textTab" aria-pressed="false">Text studio</button><button id="translateTab" aria-pressed="false">Translator</button></nav>
 </div></header>
 <main class="wrap">
 <section class="deviceGate" aria-labelledby="deviceHeading">
-<div class="deviceKicker">START HERE</div>
-<h1 id="deviceHeading">Where will you use your bio?</h1>
-<p>Choose a device to unlock the editor and set the space warning.</p>
+<h1 id="deviceHeading">Choose your device</h1>
 <div id="deviceChoices" role="group" aria-label="Choose bio device">
-<button data-device="phone" aria-pressed="false"><strong>Phone</strong><span>iPhone-sized preview</span><small>Space checks enabled</small></button>
-<button data-device="pc" aria-pressed="false"><strong>PC</strong><span>Desktop preview</span><small>Space checks enabled</small></button>
-</div>
-<p id="deviceStatus" role="status">Select Phone or PC to begin.</p>
+<button data-device="phone" aria-pressed="false">Phone</button>
+<button data-device="pc" aria-pressed="false">PC</button></div>
+<p id="deviceStatus" role="status">Select Phone or PC to continue.</p></section>
+<section class="studioGuide" aria-labelledby="journeyHeading">
+<h2 id="journeyHeading">How would you like to design?</h2>
+<div class="journeyChoices">
+<button data-start-tool="fun" disabled><strong>Fun designs</strong><span>Quick text generator. Pick a look, type your words and experiment with individual letters.</span><small>Start easy design</small></button>
+<button data-start-tool="text" disabled><strong>Text studio</strong><span>Advanced editor. Explore more line layouts, colour patterns and formatting controls.</span><small>Open advanced editor</small></button>
+</div><button class="translateStart" data-start-tool="translate" disabled>Translate English text</button>
 </section>
 <div id="workspace" hidden inert>
+<section id="translateWorkspace" hidden class="translatePanel" aria-labelledby="translateHeading">
+<div class="deviceKicker">LANGUAGE TOOL</div><h1 id="translateHeading">Translate your bio</h1>
+<p>Translate one English line at a time. Edit the result before sending it to your chosen editor.</p>
+<div class="translateGrid">
+<label>English text<textarea id="translateSource" rows="3" placeholder="Type an English line"></textarea></label>
+<div class="translateOptions"><label>Translate to<select id="translateLanguage">
+<option value="es">Spanish</option>
+<option value="fr">French</option>
+<option value="de">German</option>
+<option value="pt">Portuguese</option>
+<option value="it">Italian</option>
+<option value="ru">Russian</option>
+<option value="uk">Ukrainian</option>
+<option value="ar">Arabic</option>
+<option value="hi">Hindi</option>
+<option value="id">Indonesian</option>
+<option value="tr">Turkish</option>
+<option value="ja">Japanese</option>
+<option value="ko">Korean</option>
+<option value="zh-CN">Chinese (Simplified)</option>
+<option value="zh-TW">Chinese (Traditional)</option>
+</select></label>
+<button id="translateRun" type="button" class="wordPill">Translate</button></div>
+<p class="translatePrivacy">Translate sends the English line to <a href="https://mymemory.translated.net/" target="_blank" rel="noopener noreferrer">MyMemory</a>, an external translation service. Avoid private information. Short lines work best.</p>
+<label>Translation<textarea id="translateResult" rows="3" placeholder="Your translation appears here"></textarea></label>
+<div class="translateOptions"><label>Send to<select id="translateTarget"><option value="fun">Fun designs</option><option value="text">Text studio</option></select></label>
+<label>Replace line<select id="translateLine"></select></label></div>
+<div class="letterActions"><button id="translateImport" type="button" class="wordPill">Load current line</button><button id="translateSend" type="button" class="wordCopy" disabled>Replace line in editor</button></div>
+<p id="translateStatus" role="status"></p></div></section>
 <section id="funStudio">
 <section class="wordHero"><div class="wordEyebrow">WORD PLAYGROUND</div><h1>Make your bio yours.</h1>
 <p>Pick a look, type your words, and add a little colour.</p>
@@ -893,9 +951,7 @@ document.querySelectorAll('[data-device]').forEach(b=>b.onclick=()=>{
   device=b.dataset.device;
   width=device==='phone'?393:540;
   lastSpaceWarning='';
-  get('workspace').inert=false;
-  get('workspace').hidden=false;
-  document.querySelector('.studioTabs').inert=false;
+  document.querySelectorAll('[data-start-tool]').forEach(b=>b.disabled=false);
   document.body.dataset.previewDevice=device;
   document.querySelectorAll('[data-device]').forEach(other=>other.setAttribute('aria-pressed',other===b));
   get('deviceStatus').textContent=device==='phone'
@@ -1425,19 +1481,72 @@ loadLibrary();
     field.setRangeText(symbol,start,end,'end');field.focus();update();
   };
   function tab(which){
+    if(!device)return;
+    el('workspace').hidden=false;el('workspace').inert=false;
+    document.querySelector('.studioGuide').hidden=true;
+    document.querySelector('.studioTabs').inert=false;
     document.body.dataset.studio=which;
-    el('funStudio').hidden=which!=='fun';el('textWorkspace').hidden=which!=='text';
-    el('funTab').setAttribute('aria-pressed',which==='fun');el('textTab').setAttribute('aria-pressed',which==='text');
+    el('funStudio').hidden=which!=='fun';el('textWorkspace').hidden=which!=='text';el('translateWorkspace').hidden=which!=='translate';
+    el('funTab').setAttribute('aria-pressed',which==='fun');el('textTab').setAttribute('aria-pressed',which==='text');el('translateTab').setAttribute('aria-pressed',which==='translate');
     clearTimeout(timer);
-    if(which==='text')render();else update();
+    if(which==='text')render();else if(which==='fun')update();
   }
-  el('funTab').onclick=()=>tab('fun');el('textTab').onclick=()=>tab('text');
+  el('funTab').onclick=()=>tab('fun');el('textTab').onclick=()=>tab('text');el('translateTab').onclick=()=>tab('translate');
+  document.querySelectorAll('[data-start-tool]').forEach(b=>b.onclick=()=>tab(b.dataset.startTool));
   document.querySelectorAll('[data-device]').forEach(b=>b.addEventListener('click',()=>{
     document.body.dataset.previewDevice=device;lastWarning=false;update();
   }));
   applyLook('rainbow');
 })();
 
+</script>
+<script>
+(function(){
+  const el=id=>document.getElementById(id);
+  const source=el('translateSource'),result=el('translateResult'),status=el('translateStatus');
+  const target=el('translateTarget'),line=el('translateLine');
+  const ids={fun:['wordTitle','wordLine2','wordLine3'],text:['name','nap','allies','motto']};
+  function lines(){
+    const previous=Number(line.value)||0;
+    line.replaceChildren(...ids[target.value].map((id,i)=>new Option(i===0?'Title / line 1':'Line '+(i+1),String(i))));
+    line.value=String(Math.min(previous,ids[target.value].length-1));
+  }
+  function ready(){el('translateSend').disabled=!result.value.trim()}
+  function clear(){result.value='';status.textContent='';ready()}
+  target.onchange=lines;lines();source.oninput=clear;el('translateLanguage').onchange=clear;result.oninput=ready;
+  el('translateImport').onclick=()=>{
+    source.value=el(ids[target.value][Number(line.value)]).value;clear();
+    status.textContent='Current editor line loaded.';
+  };
+  let busy=false;
+  el('translateRun').onclick=async()=>{
+    const text=source.value.trim(),language=el('translateLanguage').value;
+    if(!text){status.textContent='Type an English line first.';return}
+    if(new TextEncoder().encode(text).length>500){status.textContent='Please use a shorter line.';return}
+    if(busy)return;
+    busy=true;el('translateRun').disabled=true;clear();status.textContent='Translating…';
+    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
+    try{
+      const url=new URL('https://api.mymemory.translated.net/get');
+      url.searchParams.set('q',text);url.searchParams.set('langpair','en|'+language);
+      const response=await fetch(url,{signal:controller.signal,referrerPolicy:'no-referrer'});
+      if(!response.ok)throw Error('Service unavailable');
+      const data=await response.json();
+      if(Number(data.responseStatus)!==200||!data.responseData?.translatedText)throw Error('Service unavailable');
+      if(source.value.trim()!==text||el('translateLanguage').value!==language){status.textContent='Text changed. Translate again.';return}
+      const decoder=document.createElement('textarea');decoder.innerHTML=data.responseData.translatedText;
+      result.value=decoder.value;ready();status.textContent='Translation ready. Review it before replacing a line.';
+    }catch{status.textContent='Translation unavailable. Check your connection or try again later.'}
+    finally{clearTimeout(timeout);busy=false;el('translateRun').disabled=false}
+  };
+  el('translateSend').onclick=()=>{
+    const value=result.value.trim().replace(/\s*\n\s*/g,' '),field=el(ids[target.value][Number(line.value)]);
+    if(!value)return;
+    if(field.maxLength>0&&value.length>field.maxLength){status.textContent='Shorten the translation to fit this line.';return}
+    field.value=value;field.dispatchEvent(new Event('input',{bubbles:true}));field.dispatchEvent(new Event('change',{bubbles:true}));
+    el(target.value==='fun'?'funTab':'textTab').click();
+  };
+})();
 </script>
 </body>
 </html>
