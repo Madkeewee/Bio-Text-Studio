@@ -270,16 +270,42 @@ body[data-preview-device=pc] .wordProfile{max-width:540px}
 #wordWaveControls label,#wordWaveControls p{margin:0}
 #wordWaveAngle{width:100%;accent-color:#62cbbd}
 
+
+[hidden]{display:none!important}
+.deviceGate{background:#20343b;border:2px solid #5a918d;border-radius:18px;padding:clamp(16px,3vw,28px);margin:0 0 22px;color:#eef6f5}
+.deviceKicker{font-size:12px;font-weight:800;letter-spacing:1.5px;color:#9be2d7}
+.deviceGate h1{font-size:clamp(23px,4vw,34px);line-height:1.15;margin:5px 0 6px;color:#f4f8f7}
+.deviceGate>p{margin:6px 0 14px;color:#d2e2e2}
+#deviceChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#deviceChoices button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;white-space:normal;border:2px solid #56717a;border-radius:12px;background:#263f48;color:#f1f7f6;padding:14px 16px;cursor:pointer;min-height:100px}
+#deviceChoices button strong{font-size:22px;line-height:1.2}
+#deviceChoices button span{font-size:15px}
+#deviceChoices button small{font-size:13px;color:#c1d7d8}
+#deviceChoices button[aria-pressed=true]{border-color:#77e2cd;background:#23534e;box-shadow:0 0 0 2px #77e2cd55}
+#deviceChoices button:focus-visible{outline:3px solid #f2c571;outline-offset:3px}
+.deviceGate #deviceStatus{font-size:15px;font-weight:700;color:#a6eddf;margin:12px 0 0}
+body[data-studio=text] .deviceGate #deviceStatus{color:#a6eddf}
+.studioTabs[inert]{opacity:.5}
+@media(max-width:420px){#deviceChoices{gap:8px}#deviceChoices button{padding:10px;min-height:96px}#deviceChoices button strong{font-size:19px}#deviceChoices button span{font-size:13px}#deviceChoices button small{font-size:12px}}
+
 </style>
 </head>
-<body data-studio="fun" data-preview-device="phone">
+<body data-studio="fun">
 <header><div class="wrap"><div class="wordBrand"><span class="wordLogo" aria-hidden="true">✦</span><strong>Bio Studio</strong><small>DARK WAR</small></div>
-<nav class="studioTabs" aria-label="Design tools"><button id="funTab" aria-pressed="true">Fun designs</button><button id="textTab" aria-pressed="false">Text studio</button></nav>
-<div class="wordDevice"><span>Preview device</span><div id="deviceChoices" role="group" aria-label="Preview device"><button data-device="phone" aria-pressed="true">Phone</button><button data-device="pc" aria-pressed="false">PC</button></div></div>
+<nav class="studioTabs" aria-label="Design tools" inert><button id="funTab" aria-pressed="true">Fun designs</button><button id="textTab" aria-pressed="false">Text studio</button></nav>
 </div></header>
 <main class="wrap">
-<p id="deviceStatus" role="status">Phone selected · 4,000-character testing reference. Switch to PC above if needed.</p>
-<div id="workspace">
+<section class="deviceGate" aria-labelledby="deviceHeading">
+<div class="deviceKicker">START HERE</div>
+<h1 id="deviceHeading">Where will you use your bio?</h1>
+<p>Choose a device to unlock the editor and set the space warning.</p>
+<div id="deviceChoices" role="group" aria-label="Choose bio device">
+<button data-device="phone" aria-pressed="false"><strong>Phone</strong><span>iPhone-sized preview</span><small>4,000 code reference</small></button>
+<button data-device="pc" aria-pressed="false"><strong>PC</strong><span>Desktop preview</span><small>32,000 code reference</small></button>
+</div>
+<p id="deviceStatus" role="status">Select Phone or PC to begin.</p>
+</section>
+<div id="workspace" hidden inert>
 <section id="funStudio">
 <section class="wordHero"><div class="wordEyebrow">WORD PLAYGROUND</div><h1>Make your bio yours.</h1>
 <p>Pick a look, type your words, and add a little colour.</p>
@@ -469,7 +495,7 @@ const themes = {
   Graphite:['#242324','#323130','#3b3832','#41403a']
 };
 const labels=['Line 1','Line 2','Line 3','Line 4'];
-let active=0, width=393, device='phone';
+let active=0, width=393, device=null;
 const historyList=[];
 let cursor=-1;
 const snapshot=()=>JSON.stringify({selected,formats,words:fields.map(f=>f.value),align:get('align').value,layout:get('layout').value,separator:get('separator').value,format:get('format').value});
@@ -653,7 +679,7 @@ function showSpaceWarning(){
   get('spaceDialog').showModal();
 }
 function checkFit(){
-  if(get('textWorkspace').hidden){clearTimeout(spaceTimer);return}
+  if(!device || get('textWorkspace').hidden){clearTimeout(spaceTimer);return}
   const bio=get('bio');
   const height=bio.getBoundingClientRect().height;
   const overflow=height>parseFloat(getComputedStyle(bio).lineHeight)*3+2;
@@ -835,6 +861,9 @@ document.querySelectorAll('[data-device]').forEach(b=>b.onclick=()=>{
   width=device==='phone'?393:540;
   lastSpaceWarning='';
   get('workspace').inert=false;
+  get('workspace').hidden=false;
+  document.querySelector('.studioTabs').inert=false;
+  document.body.dataset.previewDevice=device;
   document.querySelectorAll('[data-device]').forEach(other=>other.setAttribute('aria-pressed',other===b));
   get('deviceStatus').textContent=device==='phone'
     ?'Phone selected · iPhone 15 width · 4,000-character testing reference'
@@ -1311,4 +1340,3 @@ loadLibrary();
 </script>
 </body>
 </html>
-
