@@ -315,8 +315,8 @@ body[data-studio=text] .deviceGate #deviceStatus{color:#a6eddf}
 <h1 id="deviceHeading">Where will you use your bio?</h1>
 <p>Choose a device to unlock the editor and set the space warning.</p>
 <div id="deviceChoices" role="group" aria-label="Choose bio device">
-<button data-device="phone" aria-pressed="false"><strong>Phone</strong><span>iPhone-sized preview</span><small>4,000 code reference</small></button>
-<button data-device="pc" aria-pressed="false"><strong>PC</strong><span>Desktop preview</span><small>32,000 code reference</small></button>
+<button data-device="phone" aria-pressed="false"><strong>Phone</strong><span>iPhone-sized preview</span><small>Space checks enabled</small></button>
+<button data-device="pc" aria-pressed="false"><strong>PC</strong><span>Desktop preview</span><small>Space checks enabled</small></button>
 </div>
 <p id="deviceStatus" role="status">Select Phone or PC to begin.</p>
 </section>
@@ -721,9 +721,9 @@ function checkFit(){
   const count=get('code').value.length;
   const limit=device==='phone'?4000:32000;
   if(device==='phone' && overflow && height>0)warnings.push('Phone preview may exceed three lines.');
-  if(device && count>limit)warnings.push('Exceeds the '+(device==='phone'?'4,000 phone':'32,000 PC')+' code reference.');
+  if(device && count>limit)warnings.push('Exceeds space for '+(device==='phone'?'Phone':'PC')+'.');
   const key=device&&warnings.length?device+':'+warnings.map(w=>w.includes('three lines')?'lines':'code').join(','):'';
-  currentSpace=key?{key,reason:warnings.join(' ')+' Generated code: '+count.toLocaleString()+' characters. The '+(device==='phone'?'4,000':'32,000')+'-character value is a testing reference, not a confirmed game limit.'}:null;
+  currentSpace=key?{key,reason:warnings.join(' ')+' Generated code: '+count.toLocaleString()+' code units. Shorten the text or use fewer colour effects.'}:null;
   clearTimeout(spaceTimer);
   if(!key)lastSpaceWarning='';
   else if(key!==lastSpaceWarning){
@@ -899,8 +899,8 @@ document.querySelectorAll('[data-device]').forEach(b=>b.onclick=()=>{
   document.body.dataset.previewDevice=device;
   document.querySelectorAll('[data-device]').forEach(other=>other.setAttribute('aria-pressed',other===b));
   get('deviceStatus').textContent=device==='phone'
-    ?'Phone selected · iPhone 15 width · 4,000-character testing reference'
-    :'PC selected · 540 px preview · 32,000-character testing reference';
+    ?'Phone selected · Mobile preview and space checks on'
+    :'PC selected · Desktop preview and space checks on';
   render();
 });
 const storageKey='dw.bio.studio.v3';
@@ -1341,7 +1341,7 @@ loadLibrary();
     const value=encoded.length?'<align='+state.align+'>'+encoded.join('<br>'):'';
     el('wordCode').value=value;
     const limit=device==='pc'?32000:4000,over=!!device&&value.length>limit;
-    el('wordCount').textContent=value.length.toLocaleString()+' / '+limit.toLocaleString()+' code units · '+(device==='pc'?'PC':'Phone')+' reference'+(over?' · Exceeds space':'');
+    el('wordCount').textContent=value.length.toLocaleString()+' code units including markup · '+(device==='pc'?'PC':'Phone')+(over?' · Exceeds space':'');
     el('wordCount').classList.toggle('warn',over);
     el('wordMeterFill').style.width=Math.min(100,value.length/limit*100)+'%';
     el('wordDevice').textContent=device==='pc'?'PC':'Phone';
@@ -1370,7 +1370,7 @@ loadLibrary();
   function warn(){
     if(!device||el('wordWarning').open||el('colourDialog').open)return;
     lastWarning=true;
-    el('wordWarningText').textContent='Your code uses '+el('wordCode').value.length.toLocaleString()+' units. The '+(device==='pc'?'32,000 PC':'4,000 phone')+' value is a testing reference. Shorten the text or use fewer colour effects to reduce the code.';
+    el('wordWarningText').textContent='Your code uses '+el('wordCode').value.length.toLocaleString()+' code units. This exceeds the selected device’s space reference. Shorten the text or use fewer colour effects.';
     el('wordWarning').showModal();
   }
   async function copy(){
