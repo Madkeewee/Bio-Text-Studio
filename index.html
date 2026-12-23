@@ -1117,7 +1117,7 @@ function setLetterColour(index,colour){
 }
 get('letterColour').oninput=()=>setLetterColour(selectedLetter,get('letterColour').value);
 get('letterColour').onchange=record;
-let colourApply=null, pendingColour='#654019';
+let colourApply=null, pendingColour='#654019', colourDialogReturning=false;
 function selectPickerColour(colour){
   pendingColour=colour.toLowerCase();
   get('customColour').value=pendingColour;
@@ -1127,6 +1127,7 @@ function selectPickerColour(colour){
 }
 function openColour(target,colour,apply){
   colourApply=apply;
+  colourDialogReturning=true;
   get('colourTarget').textContent=target;
   selectPickerColour(colour);
   get('colourDialog').showModal();
@@ -1160,11 +1161,13 @@ get('applyColour').onclick=()=>{
   const hex=get('customHex').value.trim().replace(/^#/,'');
   if(!/^[0-9a-f]{6}$/i.test(hex)){get('colourError').textContent='Enter a six-digit hex colour.';return}
   colourApply?.('#'+hex.toLowerCase());
+  colourApply=null;
   get('colourDialog').close();
   refresh();
 };
-get('cancelColour').onclick=()=>get('colourDialog').close();
-get('colourDialog').onclose=()=>{colourApply=null;checkFit()};
+get('cancelColour').onclick=()=>{colourApply=null;get('colourDialog').close()};
+get('colourDialog').oncancel=()=>{colourApply=null};
+get('colourDialog').onclose=()=>{if(!get('colourDialog').open)colourDialogReturning=false;checkFit()};
 get('letterSwatch').onclick=()=>{
   const i=selectedLetter;
   if(graphemes(letterText()).length)openColour('Line '+(active+1)+' · character '+(i+1),get('letterColour').value,colour=>setLetterColour(i,colour));
@@ -1514,7 +1517,7 @@ loadLibrary();
     const start=palette()[0];s.customColours=[start,c];s.palette='custom';s.end=c;s.effect='fade';update();
   })};
   fields.forEach((field,i)=>{
-    field.addEventListener('focus',()=>{if(activeLine!==i)setLookTarget(i);lastField=i});
+    field.addEventListener('focus',()=>{if(colourDialogReturning)return;if(activeLine!==i)setLookTarget(i);lastField=i});
     field.addEventListener('input',()=>{el('wordMessage').textContent='';update()});
   });
   document.querySelectorAll('[name=lookTarget]').forEach(r=>r.onchange=()=>setLookTarget(Number(r.value)));
