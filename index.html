@@ -703,6 +703,9 @@ function paint(text,s,host,rich){
   return result;
 }
 function tag(open,text){return '<'+open+'>'+text+'</'+open.split('=')[0]+'>'}
+// Keep the italic overhang inside the PC profile's left edge.
+const italicInset='\u00a0';
+function needsPcItalicInset(alignment,italic){return device==='pc'&&alignment==='left'&&!!italic}
 function wrap(text,s){
   for(const [key,mark] of [['bold','b'],['italic','i'],['underline','u']]) if(s[key])text=tag(mark,text);
   return text;
@@ -738,8 +741,10 @@ function render(){
     let output=parts.join(separator);
     if(rich && indexes.length===2 && formats[1].colour===formats[2].colour)
       output=output.replace('</color>'+separator+'<color='+formats[1].colour+'>',separator);
+    const inset=rich&&needsPcItalicInset(get('align').value,formats[indexes[0]].italic);
+    if(inset)line.style.paddingLeft='.3em';
     preview.append(line);
-    rows.push(output);
+    rows.push((inset?italicInset:'')+output);
     plain.push(line.textContent);
   }
   const value=rich && rows.length?'<align='+get('align').value+'>'+rows.join('<br>'):plain.join('\n');
@@ -1406,7 +1411,9 @@ loadLibrary();
       const {text,style}=styledLine(i);
       if(!text)return;
       const host=document.createElement('div');
-      spans(host,text,style);encoded.push(styled(text,style));preview.append(host);
+      const inset=needsPcItalicInset(state.align,style.italic);
+      if(inset)host.style.paddingLeft='.3em';
+      spans(host,text,style);encoded.push((inset?italicInset:'')+styled(text,style));preview.append(host);
     });
     loadLetter();
     const value=encoded.length?'<align='+state.align+'>'+encoded.join('<br>'):'';
