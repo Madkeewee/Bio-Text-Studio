@@ -288,6 +288,21 @@ body[data-studio=text] .deviceGate #deviceStatus{color:#a6eddf}
 .studioTabs[inert]{opacity:.5}
 @media(max-width:420px){#deviceChoices{gap:8px}#deviceChoices button{padding:10px;min-height:96px}#deviceChoices button strong{font-size:19px}#deviceChoices button span{font-size:13px}#deviceChoices button small{font-size:12px}}
 
+
+.letterControl{margin-top:18px;border-top:1px solid #465b64;padding-top:15px}
+.letterControl h3{margin:0;color:#eef5f7;font-size:19px}
+.letterControl p{font-size:14px;color:#b9cbd1;margin:5px 0 10px}
+.letterControl label{display:grid;gap:5px;color:#c7d7dc;font-size:14px}
+.letterControl select,.letterControl input{background:#182229;color:#eef5f7;border:1px solid #50636b;border-radius:8px;padding:9px;min-width:0}
+.letterNav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;margin-top:10px}
+.letterNav button{border:1px solid #57717b;border-radius:8px;background:#2c414a;color:#e6f6f2;font-size:22px;min-height:44px}
+.letterNav button:disabled,.letterControl button:disabled{opacity:.45;cursor:default}
+#letterDisplay{text-align:center;font-size:24px;font-weight:750}
+.letterSettings{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
+#letterPickColour{grid-column:1/-1;display:flex;align-items:center;gap:8px;justify-content:center;min-height:40px}
+#letterChip{width:19px;height:19px;border:1px solid #aabac1;border-radius:50%}
+.letterActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
 </style>
 </head>
 <body data-studio="fun">
@@ -343,6 +358,24 @@ body[data-studio=text] .deviceGate #deviceStatus{color:#a6eddf}
 <label>Title<input id="wordTitle" value="NIGHT OWL" maxlength="120"></label>
 <label>Second line<input id="wordLine2" value="Here for the chaos" maxlength="160"></label>
 <label>Third line · optional<input id="wordLine3" value="Stay curious ✦" maxlength="160"></label>
+<section class="letterControl" aria-labelledby="letterHeading">
+<h3 id="letterHeading">Edit one letter</h3>
+<p>Choose a line, move between its letters, then apply your changes.</p>
+<label>Line <select id="funLetterLine"><option value="0">Title</option><option value="1">Second line</option><option value="2">Third line</option></select></label>
+<div class="letterNav">
+<button type="button" id="letterPrev" aria-label="Previous letter">←</button>
+<input id="letterDisplay" readonly aria-label="Selected letter" value="N">
+<button type="button" id="letterNext" aria-label="Next letter">→</button>
+</div>
+<p id="letterPosition" role="status"></p>
+<div class="letterSettings">
+<button type="button" id="letterPickColour" class="wordPill"><i id="letterChip"></i> Choose colour</button>
+<label>Angle (°)<input id="letterAngle" type="number" min="-45" max="45" placeholder="Auto"></label>
+<label>Size (%)<input id="letterSize" type="number" min="50" max="150" placeholder="Auto"></label>
+</div>
+<div class="letterActions"><button type="button" id="letterApply" class="wordPill">Apply to letter</button><button type="button" id="letterReset" class="wordPill">Reset letter</button></div>
+<p>Blank angle and size keep the current style. Changes appear in the preview and game code.</p>
+</section>
 </section>
 <section class="wordPanel">
 <div class="wordRow"><h2>Live preview</h2><small><i class="wordDot"></i><span id="wordDevice">Phone</span></small></div>
@@ -1133,12 +1166,35 @@ loadLibrary();
   let state={},timer,lastWarning=false,custom=['#684094','#a52e48'],lastField=0;
   const fields=['wordTitle','wordLine2','wordLine3'].map(el);
   const safe=s=>s.replaceAll('<','＜').replaceAll('>','＞');
+  const letterEdits=[[],[],[]],previousWords=[[],[],[]];
+  let letterLine=0,letterIndex=0,draftColour=null;
+  const wordChars=i=>graphemes(safe(fields[i].value.trim()));
+  function syncLetterWords(){
+    fields.forEach((field,i)=>{
+      const next=wordChars(i),old=previousWords[i];
+      if(next.join('')===old.join?.(''))return;
+      let prefix=0,suffix=0;
+      while(prefix<old.length&&prefix<next.length&&old[prefix]===next[prefix])prefix++;
+      while(suffix<old.length-prefix&&suffix<next.length-prefix&&old[old.length-1-suffix]===next[next.length-1-suffix])suffix++;
+      letterEdits[i].splice(prefix,old.length-prefix-suffix,...Array(next.length-prefix-suffix).fill(null));
+      previousWords[i]=next;
+    });
+  }
   const rgb=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));
   const mix=(a,b,t)=>'#'+rgb(a).map((v,i)=>Math.round(v+(rgb(b)[i]-v)*t).toString(16).padStart(2,'0')).join('');
   function palette(){return state.palette==='custom'?custom:colours[state.palette]||colours.rainbow}
-  function titleText(){
-    const text=safe(fields[0].value.trim()),frame=frames[state.frame||'none'];
-    return text?frame[0]+(state.space?graphemes(text).join(' '):text)+frame[1]:'';
+  function lineParts(i){
+    const chars=wordChars(i);
+    if(i!==0||!chars.length)return chars.map((ch,index)=>({ch,index}));
+    const frame=frames[state.frame||'none'],parts=graphemes(frame[0]).map(ch=>({ch,index:null}));
+    chars.forEach((ch,index)=>{
+      if(index&&state.space)parts.push({ch:' ',index:null});
+      parts.push({ch,index});
+    });
+    return parts.concat(graphemes(frame[1]).map(ch=>({ch,index:null})));
+  }
+  function lineStyle(i){
+    return i===0?state:{palette:'cream',effect:'solid',italic:i===2,bold:i===1};
   }
   function segments(text,style=state){
     const chars=graphemes(text),p=style.palette==='custom'?custom:colours[style.palette]||colours.rainbow;
@@ -1149,7 +1205,8 @@ loadLibrary();
       if(style.effect==='stripes')c=p[i%Math.max(1,p.length)];
       if(style.effect==='fade'&&p.length>1)c=mix(p[j],p[j+1],t-j);
       else if(style.effect==='fade')c=mix(p[0],style.end||'#a52e48',i/Math.max(1,chars.length-1));
-      return {ch,c};
+      const edit=style.letterEdits?.[i];
+      return {ch,c:edit?.colour||c,edit};
     });
   }
   // A repeating pattern keeps the controls simple while producing individual letter tags.
@@ -1158,16 +1215,23 @@ loadLibrary();
     const sizes=[80,90,90,95,85,90,90];
     return {turn:Math.round(turns[i%turns.length]*angle),size:sizes[i%sizes.length]};
   }
+  function glyphShape(part,style,waveIndex){
+    const wave=style.wave&&!/\s/u.test(part.ch)?waveShape(waveIndex,style.angle):null;
+    const angle=part.edit?.angle??wave?.turn;
+    const size=part.edit?.size??wave?.size;
+    return {angle,size,relative:part.edit?.size!=null};
+  }
   function styled(text,style=state){
-    let output='',run='',colour='';
+    let output='',run='',colour='',index=0;
     const flush=()=>{if(run)output+='<color='+colour+'>'+run+'</color>';run=''};
-    let index=0;
     for(const part of segments(text,style)){
       if(part.c!==colour){flush();colour=part.c}
-      if(style.wave&&!/\s/u.test(part.ch)){
-        const {turn,size}=waveShape(index++,style.angle);
-        run+='<rotate='+turn+'><size='+size+'>'+part.ch+'</size></rotate>';
-      }else run+=part.ch;
+      const shape=glyphShape(part,style,index);
+      if(style.wave&&!/\s/u.test(part.ch))index++;
+      let glyph=part.ch;
+      if(shape.size!=null)glyph='<size='+shape.size+(shape.relative?'%':'')+'>'+glyph+'</size>';
+      if(shape.angle!=null)glyph='<rotate='+shape.angle+'>'+glyph+'</rotate>';
+      run+=glyph;
     }
     flush();
     for(const [key,tag] of [['bold','b'],['italic','i'],['underline','u']])if(style[key]&&output)output='<'+tag+'>'+output+'</'+tag+'>';
@@ -1179,12 +1243,13 @@ loadLibrary();
     host.style.fontStyle=style.italic?'italic':'normal';
     host.style.textDecoration=style.underline?'underline':'none';
     let index=0;
-    for(const {ch,c} of segments(text,style)){
-      const span=document.createElement('span');span.textContent=ch;span.style.color=light?(bright[c]||mix(c,'#ffffff',.4)):c;
-      if(style.wave&&!/\s/u.test(ch)){
-        const {turn,size}=waveShape(index++,style.angle);
-        span.style.display='inline-block';span.style.transform='rotate('+(-turn)+'deg)';span.style.fontSize=(size/95)+'em';
-      }
+    for(const part of segments(text,style)){
+      const {ch,c}=part,span=document.createElement('span');
+      span.textContent=ch;span.style.color=light?(bright[c]||mix(c,'#ffffff',.4)):c;
+      const shape=glyphShape(part,style,index);
+      if(style.wave&&!/\s/u.test(ch))index++;
+      if(shape.angle!=null){span.style.display='inline-block';span.style.transform='rotate('+(-shape.angle)+'deg)'}
+      if(shape.size!=null)span.style.fontSize=(shape.size/(shape.relative?100:95))+'em';
       host.append(span);
     }
   }
@@ -1222,21 +1287,57 @@ loadLibrary();
     customButton.onclick=()=>openColour('Title colour',palette()[0],c=>{custom=[c,state.end];state.palette='custom';state.effect='solid';update()});
     box.append(customButton);
   }
+  function styledLine(i){
+    const parts=lineParts(i),style={...lineStyle(i),letterEdits:parts.map(p=>p.index==null?null:letterEdits[i][p.index])};
+    return {text:parts.map(p=>p.ch).join(''),style,parts};
+  }
+  function loadLetter(){
+    const chars=wordChars(letterLine);
+    letterIndex=Math.max(0,Math.min(letterIndex,chars.length-1));
+    const edit=letterEdits[letterLine][letterIndex]||{};
+    draftColour=edit.colour||null;
+    el('letterDisplay').value=chars.length?(chars[letterIndex]===' '?'Space':chars[letterIndex]):'';
+    el('letterPosition').textContent=chars.length?'Letter '+(letterIndex+1)+' of '+chars.length:'Type words in this line first.';
+    el('letterPrev').disabled=!chars.length||letterIndex===0;
+    el('letterNext').disabled=!chars.length||letterIndex===chars.length-1;
+    for(const id of ['letterPickColour','letterAngle','letterSize','letterApply','letterReset'])el(id).disabled=!chars.length;
+    el('letterAngle').value=edit.angle??'';
+    el('letterSize').value=edit.size??'';
+    const {text,style,parts}=styledLine(letterLine);
+    const position=parts.findIndex(p=>p.index===letterIndex);
+    const colour=segments(text,style)[position]?.c||'#604b38';
+    el('letterChip').style.background=draftColour||colour;
+    return colour;
+  }
+  el('funLetterLine').onchange=()=>{letterLine=Number(el('funLetterLine').value);letterIndex=0;loadLetter()};
+  el('letterPrev').onclick=()=>{letterIndex--;loadLetter()};
+  el('letterNext').onclick=()=>{letterIndex++;loadLetter()};
+  el('letterPickColour').onclick=()=>{
+    const {text,style,parts}=styledLine(letterLine);
+    const pos=parts.findIndex(p=>p.index===letterIndex);
+    const colour=draftColour||segments(text,style)[pos]?.c||'#604b38';
+    openColour('Letter '+(letterIndex+1),colour,c=>{draftColour=c;el('letterChip').style.background=c});
+  };
+  el('letterApply').onclick=()=>{
+    const a=el('letterAngle'),s=el('letterSize');
+    if(!a.reportValidity()||!s.reportValidity())return;
+    const edit={colour:draftColour,angle:a.value===''?null:Number(a.value),size:s.value===''?null:Number(s.value)};
+    letterEdits[letterLine][letterIndex]=edit;update();
+    el('wordMessage').textContent='Letter '+(letterIndex+1)+' updated.';
+  };
+  el('letterReset').onclick=()=>{letterEdits[letterLine][letterIndex]=null;update()};
   function update(){
     renderGallery();renderSwatches();
     const preview=el('wordPreview');preview.replaceChildren();preview.style.textAlign=state.align;
-    const lines=[titleText(),safe(fields[1].value.trim()),safe(fields[2].value.trim())];
+    syncLetterWords();
     const encoded=[];
-    lines.forEach((line,i)=>{
-      if(!line)return;
+    fields.forEach((field,i)=>{
+      const {text,style}=styledLine(i);
+      if(!text)return;
       const host=document.createElement('div');
-      if(i===0){spans(host,line);encoded.push(styled(line))}
-      else{
-        const s={palette:'cream',effect:'solid',italic:i===2,bold:i===1};
-        spans(host,line,s);encoded.push(styled(line,s));
-      }
-      preview.append(host);
+      spans(host,text,style);encoded.push(styled(text,style));preview.append(host);
     });
+    loadLetter();
     const value=encoded.length?'<align='+state.align+'>'+encoded.join('<br>'):'';
     el('wordCode').value=value;
     const limit=device==='pc'?32000:4000,over=!!device&&value.length>limit;
